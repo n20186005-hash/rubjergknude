@@ -17,7 +17,7 @@ const CANONICAL_HOST = 'www.rubjergknude.com';
 
 function buildRedirectUrl(request: NextRequest, pathname: string) {
   const url = new URL(request.url);
-  const hostname = (request.headers.get('host') ?? '').split(':')[0].toLowerCase();
+  const hostname = url.hostname;
 
   // Only pin the canonical host + https for real production traffic. On
   // localhost and preview deployments the redirect stays relative, so local
@@ -70,15 +70,22 @@ function resolveRequestedPath(pathname: string) {
 
 export default function middleware(request: NextRequest) {
   const url = new URL(request.url);
-  const { target, rewrite } = resolveRequestedPath(url.pathname);
-
-  const hostHeader = request.headers.get('host');
-  if (hostHeader) {
-    const hostname = hostHeader.split(':')[0].toLowerCase();
-    if (hostname === APEX_HOST) {
-      return NextResponse.redirect(buildRedirectUrl(request, target), 308);
-    }
+  // Upgrade before locale handling so the first hop retains the path and raw query.
+  const host = url.hostname;
+  if (host === APEX_HOST || (host === CANONICAL_HOST && url.protocol === 'http:')) {
+    return NextResponse.redirect(buildRedirectUrl(request, url.pathname), 308);
   }
+
+  if (url.pathname.length > 1 && url.pathname.endsWith('/')) {
+    return NextResponse.redirect(buildRedirectUrl(request, url.pathname.replace(/\/+$/, '')), 308);
+  }
+
+  // Metadata routes must never be localised.
+  if (url.pathname === '/sitemap.xml' || url.pathname === '/robots.txt') {
+    return NextResponse.next();
+  }
+
+  const { target, rewrite } = resolveRequestedPath(url.pathname);
 
   if (rewrite) {
     const rewriteUrl = new URL(request.url);
@@ -94,6 +101,6 @@ export default function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Skip all paths that should not be internationalized
-  matcher: ['/((?!api|_next|_vercel|.*\\..*).*)'],
+  // Include the metadata endpoints for the HTTPS check only.
+  matcher: ['/sitemap.xml', '/robots.txt', '/((?!api|_next|_vercel|.*\\..*).*)'],
 };
