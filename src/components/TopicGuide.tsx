@@ -5,7 +5,7 @@ import type { Metadata } from 'next';
 import { routing } from '@/i18n/routing';
 import { getLocalePath, siteConfig, defaultLocale, type AppLocale } from '@/i18n/config';
 import { LAST_UPDATED, OFFICIAL_SOURCES } from '@/data/facts';
-import { TOPIC_ORDER, getTopic, topicSlugForLocale, getTopicLabel } from '@/content/topics';
+import { travelReviewDate, topicHref, TOPIC_ORDER, getTopic, topicSlugForLocale, getTopicLabel } from '@/content/topics';
 import type { TopicSlug } from '@/content/topics';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -67,13 +67,18 @@ export default async function TopicGuide({
     href: getLocalePath(locale, `/${topicSlugForLocale(candidate, locale)}`),
   }));
 
+  const reviewed = travelReviewDate(slug);
+  const sources = reviewed ? [
+    ...OFFICIAL_SOURCES,
+    { label: 'VisitNordvestkysten – 8 naturoplevelser', url: 'https://www.visitnordvestkysten.dk/inspiration/8-naturoplevelser' },
+  ] : OFFICIAL_SOURCES;
   const articleJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: data.h1,
     description: data.metaDescription,
     inLanguage: htmlLang,
-    dateModified: LAST_UPDATED,
+    dateModified: reviewed ?? LAST_UPDATED,
     url,
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
     publisher: {
@@ -122,7 +127,7 @@ export default async function TopicGuide({
         strategy="afterInteractive"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      <Header />
+      <Header solid={Boolean(reviewed)} />
       <main>
         <section className="section-padding" style={{ background: 'var(--bg-primary)' }}>
           <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-16">
@@ -172,7 +177,7 @@ export default async function TopicGuide({
                 ))}
               </ul>
               <p className="text-xs mt-5" style={{ color: 'var(--text-muted)' }}>
-                {t('updatedLabel')}: {LAST_UPDATED}
+                {t('updatedLabel')}: {reviewed ?? LAST_UPDATED}
               </p>
             </div>
           </div>
@@ -198,6 +203,11 @@ export default async function TopicGuide({
                 </h2>
                 <p className="text-base sm:text-lg leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                   {section.body}
+                  {section.related && (
+                    <> <a href={topicHref(section.related, locale)} style={{ color: 'var(--accent)' }} className="underline">
+                      {getTopicLabel(section.related, locale)} →
+                    </a></>
+                  )}
                 </p>
               </article>
             ))}
@@ -271,7 +281,7 @@ export default async function TopicGuide({
               {t('sourcesTitle')}
             </h2>
             <div className="flex flex-col gap-2">
-              {OFFICIAL_SOURCES.map((source) => (
+              {sources.map((source) => (
                 <a
                   key={source.url}
                   href={source.url}

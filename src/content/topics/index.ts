@@ -74,3 +74,7 @@ export function isTopicSlug(value: string): value is TopicSlug {
 
 export { TOPIC_PATHS, topicSlugForLocale, topicHref };
 export type { TopicContent, TopicSlug } from './types';
+
+export function travelReviewDate(slug: string) {
+  return slug === 'parking' || slug === 'tractor' ? '2026-12-17' : undefined;
+}

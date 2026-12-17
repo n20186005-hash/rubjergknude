@@ -12,6 +12,7 @@ export type TopicSection = {
   id: string;
   heading: string;
   body: string;
+  related?: TopicSlug;
 };
 
 export type TopicHighlight = {
