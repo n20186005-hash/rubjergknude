@@ -18,6 +18,7 @@ export const routing = defineRouting({
     '/lokken': '/lokken',
     '/rabjerg-mile': '/rabjerg-mile',
     '/hjorring': '/hjorring',
+    '/travel-map': '/travel-map',
   },
 });
 

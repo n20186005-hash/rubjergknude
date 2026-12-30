@@ -7,6 +7,7 @@ import Header from '@/components/Header';
 import NearbyDirectory from '@/components/NearbyDirectory';
 import { nearbyPath } from '@/content/nearby';
 import labels from '@/content/nearby/labels';
+import { routeMapCopy, routeMapPath } from '@/content/route-map';
 import { getAlternateLanguageLinks, getLocalePath, siteConfig } from '@/i18n/config';
 import { routing } from '@/i18n/routing';
 
@@ -34,7 +35,14 @@ export default async function NearbyDirectoryPage({ params }: Props) {
   return (
     <>
       <Header solid />
-      <main className="pt-16"><NearbyDirectory locale={locale} directory /></main>
+      <main className="pt-16">
+        <div className="mx-auto max-w-5xl px-4 pt-5 sm:px-6">
+          <a className="inline-block py-2 font-medium underline underline-offset-4" href={getLocalePath(locale, routeMapPath)}>
+            {routeMapCopy[locale].title}
+          </a>
+        </div>
+        <NearbyDirectory locale={locale} directory />
+      </main>
       <Footer />
     </>
   );
